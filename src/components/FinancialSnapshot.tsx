@@ -36,7 +36,7 @@ export function FinancialSnapshot({ metrics }: Props) {
                 }}>
                     Net Monthly Profit
                 </div>
-                <div style={{
+                <div className="mask-sensitive" style={{
                     fontSize: '2.8rem', /* Was 4.8rem */
                     fontWeight: 900,
                     color: metrics.netProfit > 0 ? 'var(--accent-emerald)' : 'var(--accent-rose)',
