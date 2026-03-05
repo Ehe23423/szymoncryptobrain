@@ -21,6 +21,7 @@ export interface DealResult {
     partnerPool: number;
     subRevenue: number;
     exchangeRetained: number;
+    retainedPer1M: number;
     netProfit: number;
     marginBuffer: number;
     breakEvenVolume: number;
@@ -70,11 +71,14 @@ export function calculateDealMetrics(p: DealParams): DealResult {
     else if (bufferPct >= 15) status = 'WARNING';
     else status = 'CRITICAL';
 
+    const retainedPer1M = volume > 0 ? (exchangeRetained / volume) * 1_000_000 : 0;
+
     const result: DealResult = {
         grossFees,
         partnerPool,
         subRevenue,
         exchangeRetained,
+        retainedPer1M,
         netProfit,
         marginBuffer,
         breakEvenVolume,

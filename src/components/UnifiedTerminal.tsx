@@ -13,168 +13,295 @@ import { ProposalGenerator } from './ProposalGenerator';
 import { StructuralWarnings } from './StructuralWarnings';
 import { NegotiationRulebook } from './NegotiationRulebook';
 import { MarginSafetyLock } from './MarginSafetyLock';
-import { AffiliateLinkBuilder } from './AffiliateLinkBuilder';
-import { StreamerMode } from './StreamerMode';
 import { DealTemplates } from './DealTemplates';
+import { StreamerMode } from './StreamerMode';
+
 import { PartnerRevenueSim } from './PartnerRevenueSim';
+import { DealRoast } from './DealRoast';
+import { DealAssistant } from './DealAssistant';
+
+type TabId = 'hunter' | 'agency' | 'streamer' | 'roast';
+
+const TABS: { id: TabId; emoji: string; label: string; color: string }[] = [
+    { id: 'hunter', emoji: '🎯', label: 'HUNTER', color: '#10b981' },
+    { id: 'agency', emoji: '🏢', label: 'AGENCY', color: '#60a5fa' },
+    { id: 'streamer', emoji: '🛰️', label: 'STREAMER', color: '#8b5cf6' },
+    { id: 'roast', emoji: '🔥', label: 'ROAST', color: '#f97316' },
+];
+
+// Tint styles per variant
+const TINTS: Record<string, React.CSSProperties> = {
+    hunter: { borderColor: 'rgba(16,185,129,0.25)', background: 'linear-gradient(135deg,rgba(16,185,129,0.06) 0%,rgba(17,24,39,0.6) 100%)' },
+    blue: { borderColor: 'rgba(96,165,250,0.25)', background: 'linear-gradient(135deg,rgba(59,130,246,0.07) 0%,rgba(17,24,39,0.6) 100%)' },
+    purple: { borderColor: 'rgba(167,139,250,0.25)', background: 'linear-gradient(135deg,rgba(139,92,246,0.08) 0%,rgba(17,24,39,0.6) 100%)' },
+    warning: { borderColor: 'rgba(245,158,11,0.3)', background: 'linear-gradient(135deg,rgba(245,158,11,0.06) 0%,rgba(17,24,39,0.6) 100%)' },
+    danger: { borderColor: 'rgba(239,68,68,0.3)', background: 'linear-gradient(135deg,rgba(239,68,68,0.06) 0%,rgba(17,24,39,0.6) 100%)' },
+    roast: { borderColor: 'rgba(249,115,22,0.35)', background: 'linear-gradient(135deg,rgba(249,115,22,0.08) 0%,rgba(239,68,68,0.04) 50%,rgba(17,24,39,0.6) 100%)' },
+};
+
+// Panel wrapper
+function Panel({ title, children, tint, noPad }: { title: React.ReactNode; children: React.ReactNode; tint?: string; noPad?: boolean }) {
+    return (
+        <div style={{
+            background: 'rgba(17,24,39,0.6)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            border: '1px solid rgba(255,255,255,0.07)',
+            borderRadius: '14px',
+            padding: noPad ? '14px' : '20px',
+            boxShadow: '0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04)',
+            ...(tint ? TINTS[tint] : {}),
+        }}>
+            <div style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', marginBottom: noPad ? '10px' : '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                {title}
+            </div>
+            {children}
+        </div>
+    );
+}
 
 export const UnifiedTerminal: React.FC = () => {
     const [params, setParams] = useState<DealParams>({
-        V: 10_000_000,
-        F: 0.035,
-        P: 50,
-        S: 30,
-        R: 0,
-        I: 0,
-        B: 0,
-        safetyThreshold: 15
+        V: 10_000_000, F: 0.035, P: 50, S: 30,
+        R: 0, I: 0, B: 0, safetyThreshold: 15,
     });
+    const [activeTab, setActiveTab] = useState<TabId>('hunter');
 
     const metrics = useMemo(() => calculateDealMetrics(params), [params]);
 
-    const updateParam = (key: keyof DealParams, val: any) => {
+    const dealScore = useMemo(() => {
+        const buf = metrics.marginBuffer * 100;
+        const mS = buf >= 30 ? 25 : buf >= 15 ? ((buf - 15) / 15) * 25 : (buf / 15) * 25;
+        const tS = params.S < 40 ? 15 : params.S <= 50 ? ((50 - params.S) / 10) * 15 : 0;
+        const np = metrics.netProfit;
+        const rS = np <= 0 ? 0 : params.R <= 0 ? 15 : params.R > np ? 0 : params.R < np * 0.45 ? 15 : ((np - params.R) / (np - np * 0.45)) * 15;
+        const beq = (params.B / 350) * 100;
+        const bS = beq < 15 ? 15 : beq <= 30 ? ((30 - beq) / 15) * 15 : 0;
+        const sm = calculateDealMetrics({ ...params, F: 0.028 });
+        const fS = sm.netProfit > 0 ? 15 : sm.netProfit === 0 ? 7 : 0;
+        return Math.min(100, Math.round(mS + tS + rS + bS + fS + 10));
+    }, [params, metrics]);
+
+    const updateParam = (key: keyof DealParams, val: any) =>
         setParams(prev => ({ ...prev, [key]: val }));
-    };
+
+    const sColor = metrics.status === 'SAFE' ? '#10b981' : metrics.status === 'WARNING' ? '#f59e0b' : '#ef4444';
+    const tab = TABS.find(t => t.id === activeTab)!;
 
     return (
-        <div className="unified-terminal" style={{
+        <div style={{
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100vh',
+            overflow: 'hidden',
             background: 'var(--bg-dark)',
-            minHeight: '100vh',
             color: 'var(--text-primary)',
-            fontFamily: 'var(--font-main)'
+            fontFamily: 'var(--font-main)',
         }}>
-            {/* 1. TICKER LAYER */}
-            <CryptoTicker />
 
-            {/* 2. HERO HEADER */}
+            {/* ══ TICKER ══ */}
+            <div style={{ flexShrink: 0 }}>
+                <CryptoTicker />
+            </div>
+
+            {/* ══ HEADER ══ */}
             <div style={{
-                padding: '16px 24px',
-                borderBottom: '1px solid var(--border-light)',
-                background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(236, 72, 153, 0.05) 100%)',
-                backdropFilter: 'blur(20px)'
+                flexShrink: 0,
+                padding: '10px 20px',
+                borderBottom: '1px solid rgba(255,255,255,0.07)',
+                background: 'linear-gradient(135deg,rgba(139,92,246,0.05) 0%,rgba(0,0,0,0.3) 100%)',
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap',
             }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                        <h1 style={{ fontSize: '1.2rem', fontWeight: 900, letterSpacing: '1px', margin: 0 }}>
-                            SZYMON <span style={{ background: 'linear-gradient(90deg, var(--accent-blue), var(--accent-purple))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>CRYPTO</span> BRAIN
-                        </h1>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.65rem', letterSpacing: '0.1em', marginTop: '2px', textTransform: 'uppercase', fontWeight: 600 }}>
-                            Institutional Analytical Terminal
-                        </p>
+                <div>
+                    <h1 style={{ margin: 0, fontSize: '1rem', fontWeight: 900, letterSpacing: '0.08em' }}>
+                        SZYMON{' '}
+                        <span style={{ background: 'linear-gradient(90deg,#3b82f6,#a855f7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>CRYPTO</span>
+                        {' '}BRAIN
+                    </h1>
+                    <div style={{ fontSize: '0.55rem', color: 'rgba(148,163,184,0.6)', letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: '2px' }}>
+                        Stworzone przez Szymon Białek z pomocą Damian Siodłak · Niepowiązane z BingX
                     </div>
-                    <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '4px' }}>System Status</div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-emerald)', fontWeight: 700, fontSize: '0.9rem' }}>
-                            <div style={{ width: '8px', height: '8px', background: 'var(--accent-emerald)', borderRadius: '50%', boxShadow: '0 0 10px var(--accent-emerald)' }} />
-                            ENGINE ONLINE (V3.0)
+                </div>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    {[
+                        { label: metrics.status, color: sColor },
+                        { label: `Score ${dealScore}/100`, color: '#fff' },
+                        { label: `V $${(params.V / 1e6).toFixed(1)}M`, color: '#94a3b8' },
+                    ].map(chip => (
+                        <div key={chip.label} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '6px', padding: '3px 10px', fontSize: '0.65rem', fontWeight: 700, color: chip.color, whiteSpace: 'nowrap' }}>
+                            {chip.label}
                         </div>
-                    </div>
+                    ))}
                 </div>
             </div>
 
-            {/* 3. CORE DASHBOARD BENTO */}
-            <main style={{ padding: '20px', maxWidth: '1800px', margin: '0 auto' }}>
-                <div className="bento-grid" style={{ gap: '16px' }}>
-
-                    {/* INPUT SECTION - THE BRAIN */}
-                    <div className="bento-item" style={{ gridColumn: 'span 4', gridRow: 'span 5', minHeight: '600px' }}>
-                        <h3 className="module-title"><span>🎚️</span> Parameter Control</h3>
-                        <DealSimulator params={params} updateParam={updateParam} />
-
-                        <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--border-light)' }}>
-                            <h3 className="module-title" style={{ fontSize: '0.9rem' }}><span>🛡️</span> Safety Protocol</h3>
-                            <MarginSafetyLock value={params.safetyThreshold} onChange={v => updateParam('safetyThreshold', v)} />
-                        </div>
-
-                        <div style={{ marginTop: '32px' }}>
-                            <h3 className="module-title" style={{ fontSize: '0.9rem' }}><span>📑</span> Quick Templates</h3>
-                            <DealTemplates applyParams={(p: Partial<DealParams>) => setParams(prev => ({ ...prev, ...p }))} />
-                        </div>
-
-                        <div style={{ marginTop: '32px' }}>
-                            <h3 className="module-title" style={{ fontSize: '0.9rem' }}><span>🛰️</span> Streamer Analytics</h3>
-                            <StreamerMode />
-                        </div>
-                    </div>
-
-                    {/* RESULTS SECTION - THE NUMBERS */}
-                    <div className="bento-item" style={{ gridColumn: 'span 5', gridRow: 'span 2' }}>
-                        <h3 className="module-title"><span>📊</span> Financial Summary</h3>
-                        <FinancialSnapshot params={params} metrics={metrics} />
-                    </div>
-
-                    {/* RISK SECTION - THE SCORE */}
-                    <div className="bento-item" style={{ gridColumn: 'span 3', gridRow: 'span 2' }}>
-                        <h3 className="module-title"><span>🚨</span> Deal Score</h3>
-                        <DealScore params={params} metrics={metrics} />
-                    </div>
-
-                    {/* VISUALS SECTION - CHARTS */}
-                    <div className="bento-item" style={{ gridColumn: 'span 4', gridRow: 'span 3' }}>
-                        <h3 className="module-title"><span>📈</span> Volume Projections</h3>
-                        <MinimalCharts params={params} />
-                    </div>
-
-                    {/* WARNINGS LAYER */}
-                    <div className="bento-item" style={{ gridColumn: 'span 4', gridRow: 'span 3' }}>
-                        <h3 className="module-title"><span>⚠️</span> Structural Warnings</h3>
-                        <StructuralWarnings params={params} metrics={metrics} />
-                    </div>
-
-                    {/* HEATMAP LAYER */}
-                    <div className="bento-item" style={{ gridColumn: 'span 8', gridRow: 'span 3' }}>
-                        <h3 className="module-title"><span>🌡️</span> Sensitivity Analysis</h3>
-                        <Heatmap params={params} />
-                    </div>
-
-                    {/* EXECUTIVE SUMMARY LAYER */}
-                    <div className="bento-item" style={{ gridColumn: 'span 4', gridRow: 'span 2' }}>
-                        <h3 className="module-title"><span>📝</span> Executive Summary</h3>
-                        <ExecutiveSummary params={params} metrics={metrics} />
-                    </div>
-
-                    {/* PROPOSAL LAYER */}
-                    <div className="bento-item" style={{ gridColumn: 'span 8', gridRow: 'span 2' }}>
-                        <h3 className="module-title" style={{ color: 'var(--accent-cyan)' }}><span>💬</span> Negotiation Proposal Generator</h3>
-                        <ProposalGenerator params={params} />
-                    </div>
-
-                    {/* BOTTOM DEEP-DIVE LAYER */}
-                    <div className="bento-item" style={{ gridColumn: 'span 4', gridRow: 'span 3' }}>
-                        <h3 className="module-title"><span>🤝</span> Partner Side Economics</h3>
-                        <PartnerRevenueSim params={params} metrics={metrics} />
-                    </div>
-
-                    <div className="bento-item" style={{ gridColumn: 'span 4', gridRow: 'span 3' }}>
-                        <h3 className="module-title"><span>📖</span> BD Rulebook</h3>
-                        <NegotiationRulebook />
-                    </div>
-
-                    <div className="bento-item" style={{ gridColumn: 'span 3', gridRow: 'span 3' }}>
-                        <h3 className="module-title"><span>⛈️</span> Stress Tests</h3>
-                        <StressTests baseParams={params} />
-                    </div>
-
-                    <div className="bento-item" style={{ gridColumn: 'span 3', gridRow: 'span 3' }}>
-                        <h3 className="module-title"><span>🔗</span> Affiliate Link Builder</h3>
-                        <AffiliateLinkBuilder />
-                    </div>
-
-                </div>
-            </main>
-
-            {/* 4. FOOTER */}
-            <footer style={{
-                padding: '16px 32px',
-                borderTop: '1px solid var(--border-light)',
-                textAlign: 'center',
-                color: 'var(--text-secondary)',
-                fontSize: '0.6rem',
-                letterSpacing: '0.2em',
-                background: 'rgba(0,0,0,0.2)'
+            {/* ══ TABS ══ */}
+            <div style={{
+                flexShrink: 0,
+                display: 'flex', gap: '6px', padding: '8px 20px',
+                borderBottom: '1px solid rgba(255,255,255,0.06)',
+                background: 'rgba(0,0,0,0.2)', backdropFilter: 'blur(10px)',
+                alignItems: 'center',
+                overflowX: 'auto',
             }}>
-                STORMMEDIA BD ENGINE // NO PERSISTENCE // COMPACT PRO V3.2
-            </footer>
+                <span style={{ fontSize: '0.52rem', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.2)', textTransform: 'uppercase', marginRight: '4px' }}>MODE</span>
+                {TABS.map(t => (
+                    <button
+                        key={t.id}
+                        onClick={() => setActiveTab(t.id)}
+                        style={{
+                            padding: '6px 14px', borderRadius: '8px', cursor: 'pointer',
+                            border: activeTab === t.id ? `1px solid ${t.color}60` : '1px solid rgba(255,255,255,0.07)',
+                            background: activeTab === t.id ? `${t.color}1a` : 'rgba(255,255,255,0.02)',
+                            color: activeTab === t.id ? t.color : 'rgba(255,255,255,0.38)',
+                            fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.08em',
+                            transition: 'all 0.15s', fontFamily: 'var(--font-main)',
+                            boxShadow: activeTab === t.id ? `0 0 12px ${t.color}25` : 'none',
+                        }}
+                    >
+                        {t.emoji} {t.label}
+                    </button>
+                ))}
+            </div>
+
+            {/* ══ BODY ══ */}
+            <div className="terminal-body">
+                {/* LEFT SIDEBAR */}
+                <div className="terminal-sidebar">
+                    <Panel title="🎚️ Parameters">
+                        <DealSimulator params={params} updateParam={updateParam} />
+                    </Panel>
+                    <Panel title="📑 Quick Templates" noPad>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                            {[
+                                { name: '🛡️ Conservative', params: { V: 5000000, F: 0.035, P: 40, S: 30, R: 0, I: 0, B: 0 } },
+                                { name: '⚖️ Balanced', params: { V: 15000000, F: 0.035, P: 50, S: 37, R: 1200, I: 500, B: 50 } },
+                                { name: '🔥 Aggressive', params: { V: 30000000, F: 0.035, P: 60, S: 45, R: 1800, I: 800, B: 100 } },
+                            ].map(t => (
+                                <button
+                                    key={t.name}
+                                    onClick={() => setParams(prev => ({ ...prev, ...t.params }))}
+                                    style={{
+                                        width: '100%', textAlign: 'left', padding: '8px 12px',
+                                        background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)',
+                                        borderRadius: '8px', color: 'rgba(255,255,255,0.7)', fontSize: '0.75rem',
+                                        fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-main)',
+                                        transition: 'all 0.15s',
+                                    }}
+                                    onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.07)')}
+                                    onMouseLeave={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.03)')}
+                                >
+                                    {t.name}
+                                </button>
+                            ))}
+                        </div>
+                    </Panel>
+                    <Panel title="🛡️ Safety Protocol" noPad>
+                        <MarginSafetyLock value={params.safetyThreshold} onChange={v => updateParam('safetyThreshold', v)} />
+                    </Panel>
+                </div>
+
+                {/* RIGHT CONTENT */}
+                <div className="terminal-content">
+                    {/* ─── HUNTER TAB ─── */}
+                    {activeTab === 'hunter' && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            <div className="grid-1-1">
+                                <Panel title="🚨 Deal Score Engine" tint="hunter">
+                                    <DealScore params={params} metrics={metrics} />
+                                </Panel>
+                                <Panel title="⚠️ Structural Warnings" tint="warning">
+                                    <StructuralWarnings params={params} metrics={metrics} />
+                                </Panel>
+                            </div>
+                            <Panel title="📊 Financial Snapshot">
+                                <FinancialSnapshot params={params} metrics={metrics} />
+                            </Panel>
+                            <div className="grid-2-1">
+                                <Panel title="📈 Volume Projections">
+                                    <MinimalCharts params={params} />
+                                </Panel>
+                                <Panel title="⛈️ Stress Tests" tint="danger">
+                                    <StressTests baseParams={params} />
+                                </Panel>
+                            </div>
+                            <Panel title="🌡️ Sensitivity Heatmap">
+                                <Heatmap params={params} />
+                            </Panel>
+                            <Panel title="🤖 BD Deal Assistant" tint="blue">
+                                <DealAssistant params={params} metrics={metrics} dealScore={dealScore} />
+                            </Panel>
+                        </div>
+                    )}
+
+                    {/* ─── AGENCY TAB ─── */}
+                    {activeTab === 'agency' && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            <div className="grid-3-2">
+                                <Panel title="📊 Financial Snapshot" tint="blue">
+                                    <FinancialSnapshot params={params} metrics={metrics} />
+                                </Panel>
+                                <Panel title="🤝 Partner Side Economics">
+                                    <PartnerRevenueSim params={params} metrics={metrics} />
+                                </Panel>
+                            </div>
+                            <Panel title="💬 Negotiation Proposal Generator" tint="purple">
+                                <ProposalGenerator params={params} />
+                            </Panel>
+                            <div className="grid-1-1">
+                                <Panel title="📝 Executive Summary">
+                                    <ExecutiveSummary params={params} metrics={metrics} />
+                                </Panel>
+                                <Panel title="📖 BD Rulebook" tint="purple">
+                                    <NegotiationRulebook />
+                                </Panel>
+                            </div>
+                            <Panel title="🏅 Deal Score Breakdown">
+                                <DealScore params={params} metrics={metrics} />
+                            </Panel>
+                        </div>
+                    )}
+
+                    {/* ─── STREAMER TAB ─── */}
+                    {activeTab === 'streamer' && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            <div className="grid-1-1">
+                                <Panel title="🛰️ Streamer Mode" noPad tint="purple">
+                                    <StreamerMode />
+                                </Panel>
+                                <Panel title="📝 Presets & Whales" tint="blue">
+                                    <DealTemplates applyParams={(p) => setParams(prev => ({ ...prev, ...p }))} />
+                                </Panel>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ─── ROAST TAB ─── */}
+                    {activeTab === 'roast' && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            <Panel tint="roast" title={<>🔥 Deal Roast Mode <span style={{ fontSize: '0.55rem', fontWeight: 400, color: 'rgba(255,255,255,0.28)', fontStyle: 'italic', marginLeft: 8, textTransform: 'none', letterSpacing: 0 }}>na granicy dobrego smaku</span></>}>
+                                <DealRoast params={params} metrics={metrics} dealScore={dealScore} />
+                            </Panel>
+                            <div className="grid-1-1">
+                                <Panel title="🚨 Score Breakdown">
+                                    <DealScore params={params} metrics={metrics} />
+                                </Panel>
+                                <Panel title="⚠️ Structural Warnings" tint="warning">
+                                    <StructuralWarnings params={params} metrics={metrics} />
+                                </Panel>
+                            </div>
+                            <Panel title="⛈️ Stress Tests — is your deal cooked?" tint="danger">
+                                <StressTests baseParams={params} />
+                            </Panel>
+                        </div>
+                    )}
+
+                    {/* Footer */}
+                    <div style={{ marginTop: '20px', paddingBottom: '8px', textAlign: 'center', color: 'rgba(255,255,255,0.12)', fontSize: '0.52rem', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
+                        STORMMEDIA BD ENGINE · {tab.emoji} {tab.label} · V4.0
+                    </div>
+                </div>
+            </div>
         </div>
     );
 };

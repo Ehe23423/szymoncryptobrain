@@ -483,19 +483,52 @@ input[type="range"] {
   background: transparent;
   appearance: none;
   -webkit-appearance: none;
-  height: 4px;
-  border-radius: 2px;
+  height: 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  margin: 6px 0;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  height: 16px;
-  width: 16px;
+  height: 18px;
+  width: 18px;
   border-radius: 50%;
   background: var(--accent-blue);
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.6), 0 0 0 2px rgba(59, 130, 246, 0.2);
+  margin-top: -6px;
+  transition: box-shadow 0.2s;
 }
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.8), 0 0 0 4px rgba(59, 130, 246, 0.2);
+}
+
+input[type="range"]::-moz-range-thumb {
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+}
+
 
 select,
 input[type="number"],
@@ -1426,6 +1459,129 @@ table {
 
 @media (max-width: 480px) {
   .vars-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ============================================================
+   BENTO COLOR VARIANTS — Tab-specific glassmorphism tinting
+   ============================================================ */
+
+/* Hunter — Green/teal tint */
+.bento-hunter {
+  border-color: rgba(16, 185, 129, 0.18) !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.04) 0%, rgba(17, 24, 39, 0.6) 100%) !important;
+}
+
+.bento-hunter:hover {
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  box-shadow: 0 0 30px rgba(16, 185, 129, 0.08), inset 0 1px 1px rgba(16, 185, 129, 0.06) !important;
+}
+
+/* Blue — agency analytics tint */
+.bento-blue {
+  border-color: rgba(96, 165, 250, 0.18) !important;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(17, 24, 39, 0.6) 100%) !important;
+}
+
+.bento-blue:hover {
+  border-color: rgba(96, 165, 250, 0.4) !important;
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.08), inset 0 1px 1px rgba(59, 130, 246, 0.06) !important;
+}
+
+/* Purple — proposal/negotiation tint */
+.bento-purple {
+  border-color: rgba(167, 139, 250, 0.18) !important;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.06) 0%, rgba(17, 24, 39, 0.6) 100%) !important;
+}
+
+.bento-purple:hover {
+  border-color: rgba(167, 139, 250, 0.4) !important;
+  box-shadow: 0 0 30px rgba(139, 92, 246, 0.08) !important;
+}
+
+/* Warning — amber/orange tint */
+.bento-warning {
+  border-color: rgba(245, 158, 11, 0.25) !important;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.04) 0%, rgba(17, 24, 39, 0.6) 100%) !important;
+}
+
+.bento-warning:hover {
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  box-shadow: 0 0 30px rgba(245, 158, 11, 0.08) !important;
+}
+
+/* Danger — red/rose tint */
+.bento-danger {
+  border-color: rgba(239, 68, 68, 0.25) !important;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.04) 0%, rgba(17, 24, 39, 0.6) 100%) !important;
+}
+
+.bento-danger:hover {
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.08) !important;
+}
+
+/* Roast — hot orange gradient over dark */
+.bento-roast {
+  border-color: rgba(249, 115, 22, 0.3) !important;
+  background: linear-gradient(135deg,
+      rgba(249, 115, 22, 0.06) 0%,
+      rgba(239, 68, 68, 0.04) 50%,
+      rgba(17, 24, 39, 0.6) 100%) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(249, 115, 22, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.5) !important;
+}
+
+.bento-roast:hover {
+  border-color: rgba(249, 115, 22, 0.55) !important;
+  box-shadow: 0 0 40px rgba(249, 115, 22, 0.12), inset 0 1px 1px rgba(249, 115, 22, 0.1) !important;
+}
+
+/* ============================================================
+   PULSE ANIMATION — for live ticker dot
+   ============================================================ */
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+}
+
+/* ============================================================
+   CRYPTO TICKER POSITION FIX — absolute badge */
+.crypto-ticker-container {
+  position: relative !important;
+}
+
+/* ============================================================
+   TAB TRANSITION ANIMATION
+   ============================================================ */
+@keyframes tabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   RESPONSIVE — sidebar collapses below 1200px
+   ============================================================ */
+@media (max-width: 1200px) {
+  .bento-grid-2 {
     grid-template-columns: 1fr !important;
   }
 }

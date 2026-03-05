@@ -4,10 +4,9 @@ import './index.css';
 
 export default function App() {
   return (
-    <div className="app-container">
+    <div style={{ height: '100vh', overflow: 'hidden' }}>
       <Routes>
         <Route path="/" element={<UnifiedTerminal />} />
-        {/* Placeholder for any future deep links, but for now everything is on / */}
         <Route path="*" element={<UnifiedTerminal />} />
       </Routes>
     </div>
