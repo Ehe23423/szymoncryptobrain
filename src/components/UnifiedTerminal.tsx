@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { calculateDealMetrics, DealParams, DealResult } from '../model/DealModel';
+import { calculateDealMetrics } from '../model/DealModel';
+import type { DealParams, DealResult } from '../model/DealModel';
 import { CryptoTicker } from './CryptoTicker';
 import { FinancialSnapshot } from './FinancialSnapshot';
 import { DealSimulator } from './SimulatorPro';
@@ -14,6 +14,8 @@ import { NegotiationRulebook } from './NegotiationRulebook';
 import { MarginSafetyLock } from './MarginSafetyLock';
 import { AffiliateLinkBuilder } from './AffiliateLinkBuilder';
 import { StreamerMode } from './StreamerMode';
+import { DealTemplates } from './DealTemplates';
+import { PartnerRevenueSim } from './PartnerRevenueSim';
 
 export const UnifiedTerminal: React.FC = () => {
     const [params, setParams] = useState<DealParams>({
@@ -85,7 +87,7 @@ export const UnifiedTerminal: React.FC = () => {
 
                         <div style={{ marginTop: '32px' }}>
                             <h3 className="module-title" style={{ fontSize: '0.9rem' }}><span>📑</span> Quick Templates</h3>
-                            <DealTemplates applyParams={p => setParams(prev => ({ ...prev, ...p }))} />
+                            <DealTemplates applyParams={(p: Partial<DealParams>) => setParams(prev => ({ ...prev, ...p }))} />
                         </div>
 
                         <div style={{ marginTop: '32px' }}>
