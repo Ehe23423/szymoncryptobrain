@@ -11,9 +11,9 @@ import { ExecutiveSummary } from './ExecutiveSummary';
 import { ProposalGenerator } from './ProposalGenerator';
 import { StructuralWarnings } from './StructuralWarnings';
 import { NegotiationRulebook } from './NegotiationRulebook';
-import { PartnerRevenueSim } from './PartnerRevenueSim';
-import { DealTemplates } from './DealTemplates';
 import { MarginSafetyLock } from './MarginSafetyLock';
+import { AffiliateLinkBuilder } from './AffiliateLinkBuilder';
+import { StreamerMode } from './StreamerMode';
 
 export const UnifiedTerminal: React.FC = () => {
     const [params, setParams] = useState<DealParams>({
@@ -87,6 +87,11 @@ export const UnifiedTerminal: React.FC = () => {
                             <h3 className="module-title" style={{ fontSize: '0.9rem' }}><span>📑</span> Quick Templates</h3>
                             <DealTemplates applyParams={p => setParams(prev => ({ ...prev, ...p }))} />
                         </div>
+
+                        <div style={{ marginTop: '32px' }}>
+                            <h3 className="module-title" style={{ fontSize: '0.9rem' }}><span>🛰️</span> Streamer Analytics</h3>
+                            <StreamerMode />
+                        </div>
                     </div>
 
                     {/* RESULTS SECTION - THE NUMBERS */}
@@ -119,8 +124,14 @@ export const UnifiedTerminal: React.FC = () => {
                         <Heatmap params={params} />
                     </div>
 
+                    {/* EXECUTIVE SUMMARY LAYER */}
+                    <div className="bento-item" style={{ gridColumn: 'span 4', gridRow: 'span 2' }}>
+                        <h3 className="module-title"><span>📝</span> Executive Summary</h3>
+                        <ExecutiveSummary params={params} metrics={metrics} />
+                    </div>
+
                     {/* PROPOSAL LAYER */}
-                    <div className="bento-item" style={{ gridColumn: 'span 12', gridRow: 'span 2' }}>
+                    <div className="bento-item" style={{ gridColumn: 'span 8', gridRow: 'span 2' }}>
                         <h3 className="module-title" style={{ color: 'var(--accent-cyan)' }}><span>💬</span> Negotiation Proposal Generator</h3>
                         <ProposalGenerator params={params} />
                     </div>
@@ -136,9 +147,14 @@ export const UnifiedTerminal: React.FC = () => {
                         <NegotiationRulebook />
                     </div>
 
-                    <div className="bento-item" style={{ gridColumn: 'span 4', gridRow: 'span 3' }}>
+                    <div className="bento-item" style={{ gridColumn: 'span 3', gridRow: 'span 3' }}>
                         <h3 className="module-title"><span>⛈️</span> Stress Tests</h3>
                         <StressTests baseParams={params} />
+                    </div>
+
+                    <div className="bento-item" style={{ gridColumn: 'span 3', gridRow: 'span 3' }}>
+                        <h3 className="module-title"><span>🔗</span> Affiliate Link Builder</h3>
+                        <AffiliateLinkBuilder />
                     </div>
 
                 </div>

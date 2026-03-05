@@ -72,6 +72,18 @@ body {
   opacity: 0.9;
 }
 
+/* Streamer Mode Utility */
+.streamer-mode-active .mask-sensitive {
+  filter: blur(8px);
+  user-select: none;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+.streamer-mode-active .mask-sensitive:hover {
+  filter: blur(0);
+}
+
 /* Neon scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
