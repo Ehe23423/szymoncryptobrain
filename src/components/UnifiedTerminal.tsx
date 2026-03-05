@@ -100,13 +100,13 @@ export const UnifiedTerminal: React.FC = () => {
                     {/* RESULTS SECTION - THE NUMBERS */}
                     <div className="bento-item" style={{ gridColumn: 'span 5', gridRow: 'span 2' }}>
                         <h3 className="module-title"><span>📊</span> Financial Summary</h3>
-                        <FinancialSnapshot metrics={metrics} />
+                        <FinancialSnapshot params={params} metrics={metrics} />
                     </div>
 
                     {/* RISK SECTION - THE SCORE */}
                     <div className="bento-item" style={{ gridColumn: 'span 3', gridRow: 'span 2' }}>
                         <h3 className="module-title"><span>🚨</span> Deal Score</h3>
-                        <DealScore metrics={metrics} />
+                        <DealScore params={params} metrics={metrics} />
                     </div>
 
                     {/* VISUALS SECTION - CHARTS */}

@@ -53,6 +53,49 @@ export function StructuralWarnings({ params, metrics }: Props) {
         });
     }
 
+    // Moduł 40/54 — Margin Collapse Detector
+    const retainedPer1M = (params.F / 100) * (params.P / 100) * (1 - params.S / 100) * 1_000_000;
+    if (retainedPer1M < 80) {
+        warnings.push({
+            id: 'margin-collapse',
+            label: 'Margin Collapse Risk',
+            text: `MARGIN COLLAPSE RISK - Retained per $1M below $80 safety floor (currently $${retainedPer1M.toFixed(2)}).`,
+            severity: 'high'
+        });
+    }
+
+    // Moduł 30 — Hunter Detection
+    if (params.V > 40_000_000) {
+        warnings.push({
+            id: 'hunter-detection',
+            label: 'High Capacity Hunter',
+            text: 'HIGH CAPACITY HUNTER - Consider: tier unlock, milestone retainer, bonus cap.',
+            severity: 'medium'
+        });
+    }
+
+    // Bonus Stacking Risk
+    const grossPer1M = (params.F / 100) * 1_000_000;
+    const bonusEquivPct = grossPer1M > 0 ? (params.B / grossPer1M) * 100 : 0;
+    if (bonusEquivPct > 20) {
+        warnings.push({
+            id: 'bonus-stacking',
+            label: 'Bonus Stacking Risk',
+            text: `Bonus equivalent exceeds 20% of gross per 1M (currently ${bonusEquivPct.toFixed(1)}%). Stacking risk.`,
+            severity: 'high'
+        });
+    }
+
+    // Moduł 41 — High S + High R combo
+    if (params.S > 40 && params.R > 2000) {
+        warnings.push({
+            id: 'high-s-high-r',
+            label: 'Double Cost Exposure',
+            text: 'High sub-split combined with high retainer. Double cost exposure.',
+            severity: 'high'
+        });
+    }
+
     if (warnings.length === 0) {
         return (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--accent-emerald)', fontSize: '0.9rem', opacity: 0.8 }}>

@@ -1,10 +1,13 @@
-import type { DealResult } from '../model/DealModel';
+import type { DealParams, DealResult } from '../model/DealModel';
 
 interface Props {
+    params: DealParams;
     metrics: DealResult;
 }
 
-export function FinancialSnapshot({ metrics }: Props) {
+export function FinancialSnapshot({ params, metrics }: Props) {
+    const grossPer1M = (params.F / 100) * 1_000_000;
+    const bonusEquivalent = grossPer1M > 0 ? (params.B / grossPer1M) * 100 : 0;
     const formatUSD = (val: number) =>
         new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Math.round(val));
 
@@ -56,15 +59,15 @@ export function FinancialSnapshot({ metrics }: Props) {
             }}>
                 <div className="metric-card" style={{ padding: '10px', background: 'rgba(255,255,255,0.02)' }}>
                     <span className="label" style={{ fontSize: '0.6rem' }}>Gross Fees</span>
-                    <span className="value" style={{ fontSize: '1rem' }}>{formatUSD(metrics.grossFees)}</span>
+                    <span className="value mask-sensitive" style={{ fontSize: '1rem' }}>{formatUSD(metrics.grossFees)}</span>
                 </div>
                 <div className="metric-card" style={{ padding: '10px', background: 'rgba(255,255,255,0.02)' }}>
                     <span className="label" style={{ fontSize: '0.6rem' }}>Partner Pool</span>
-                    <span className="value" style={{ fontSize: '1rem', color: 'var(--accent-blue)' }}>{formatUSD(metrics.partnerPool)}</span>
+                    <span className="value mask-sensitive" style={{ fontSize: '1rem', color: 'var(--accent-blue)' }}>{formatUSD(metrics.partnerPool)}</span>
                 </div>
                 <div className="metric-card" style={{ padding: '10px', background: 'rgba(255,255,255,0.02)' }}>
                     <span className="label" style={{ fontSize: '0.6rem' }}>Retained</span>
-                    <span className="value" style={{ fontSize: '1rem' }}>{formatUSD(metrics.exchangeRetained)}</span>
+                    <span className="value mask-sensitive" style={{ fontSize: '1rem' }}>{formatUSD(metrics.exchangeRetained)}</span>
                 </div>
                 <div className="metric-card" style={{ padding: '16px', background: 'rgba(255,255,255,0.02)' }}>
                     <span className="label" style={{ fontSize: '0.65rem' }}>Margin Buffer</span>
@@ -85,8 +88,16 @@ export function FinancialSnapshot({ metrics }: Props) {
                 alignItems: 'center'
             }}>
                 <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent-blue)', letterSpacing: '0.1em' }}>BREAK-EVEN VOLUME</span>
-                <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#fff' }}>{formatUSD(metrics.breakEvenVolume)}</span>
+                <span className="mask-sensitive" style={{ fontSize: '1.1rem', fontWeight: 900, color: '#fff' }}>{formatUSD(metrics.breakEvenVolume)}</span>
             </div>
+
+            {/* BONUS EQUIVALENT CONVERTER (Moduł 22) */}
+            {params.B > 0 && (
+                <div style={{ padding: '8px 20px', background: 'rgba(249, 115, 22, 0.05)', border: '1px solid rgba(249, 115, 22, 0.1)', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent-orange)', letterSpacing: '0.1em' }}>BONUS EQUIVALENT</span>
+                    <span style={{ fontSize: '1rem', fontWeight: 900, color: bonusEquivalent > 20 ? 'var(--accent-rose)' : 'var(--accent-orange)' }}>{bonusEquivalent.toFixed(1)}% of gross/1M</span>
+                </div>
+            )}
         </div>
     );
 }
