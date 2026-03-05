@@ -1228,6 +1228,14 @@ table {
   background: linear-gradient(to right, var(--accent-purple) 0%, var(--accent-purple) var(--val, 30%), rgba(255, 255, 255, 0.1) var(--val, 30%));
 }
 
+.styled-range.range-cyan {
+  background: linear-gradient(to right, var(--accent-cyan) 0%, var(--accent-cyan) var(--val, 30%), #2a2f36 var(--val, 30%));
+}
+
+.styled-range.range-emerald {
+  background: linear-gradient(to right, var(--accent-emerald) 0%, var(--accent-emerald) var(--val, 40%), #2a2f36 var(--val, 40%));
+}
+
 /* Track */
 .styled-range::-webkit-slider-runnable-track {
   height: 6px;
@@ -1288,6 +1296,24 @@ table {
 
 .range-purple::-moz-range-thumb {
   background: var(--accent-purple);
+}
+
+.range-cyan::-webkit-slider-thumb {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.6), 0 0 0 3px rgba(34, 211, 238, 0.15);
+}
+
+.range-cyan::-moz-range-thumb {
+  background: var(--accent-cyan);
+}
+
+.range-emerald::-webkit-slider-thumb {
+  border-color: var(--accent-emerald);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.6), 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+.range-emerald::-moz-range-thumb {
+  background: var(--accent-emerald);
 }
 
 .styled-range::-webkit-slider-thumb:hover {

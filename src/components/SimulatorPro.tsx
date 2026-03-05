@@ -9,6 +9,9 @@ export function DealSimulator({ params, updateParam }: Props) {
     const formatUSD = (val: number) =>
         new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Math.round(val));
 
+    const pct = (val: number, min: number, max: number) =>
+        `${((val - min) / (max - min)) * 100}%`;
+
     return (
         <div className="simulator-controls" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
@@ -25,6 +28,7 @@ export function DealSimulator({ params, updateParam }: Props) {
                     max="200000000"
                     step="1000000"
                     value={params.V}
+                    style={{ '--val': pct(params.V, 1000000, 200000000) } as React.CSSProperties}
                     onChange={(e) => updateParam('V', parseInt(e.target.value))}
                 />
             </div>
@@ -42,6 +46,7 @@ export function DealSimulator({ params, updateParam }: Props) {
                     max="0.25"
                     step="0.005"
                     value={params.F}
+                    style={{ '--val': pct(params.F, 0.005, 0.25) } as React.CSSProperties}
                     onChange={(e) => updateParam('F', parseFloat(e.target.value))}
                 />
                 <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.3)', marginTop: '4px' }}>
@@ -62,6 +67,7 @@ export function DealSimulator({ params, updateParam }: Props) {
                     max="95"
                     step="5"
                     value={params.P}
+                    style={{ '--val': pct(params.P, 0, 95) } as React.CSSProperties}
                     onChange={(e) => updateParam('P', parseInt(e.target.value))}
                 />
             </div>
@@ -79,6 +85,7 @@ export function DealSimulator({ params, updateParam }: Props) {
                     max="50"
                     step="5"
                     value={params.S}
+                    style={{ '--val': pct(params.S, 0, 50) } as React.CSSProperties}
                     onChange={(e) => updateParam('S', parseInt(e.target.value))}
                 />
             </div>
