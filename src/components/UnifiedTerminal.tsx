@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { calculateDealMetrics } from '../model/DealModel';
-import type { DealParams, DealResult } from '../model/DealModel';
+import type { DealParams } from '../model/DealModel';
 import { CryptoTicker } from './CryptoTicker';
 import { FinancialSnapshot } from './FinancialSnapshot';
 import { DealSimulator } from './SimulatorPro';

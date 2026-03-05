@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 export function AffiliateLinkBuilder() {
     const [partnerId, setPartnerId] = useState('PARTNER_001');

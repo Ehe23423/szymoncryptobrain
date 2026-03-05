@@ -3,10 +3,11 @@
 :root {
   /* === V1 COLOR PALETTE (RESTORED) === */
   --bg-dark: #0B0F19;
-  --bg-card: rgba(17, 24, 39, 0.7);
+  --bg-card: rgba(17, 24, 39, 0.6);
 
   --accent-blue: #3B82F6;
-  --accent-purple: #8B5CF6;
+  --accent-purple: #a855f7;
+  --accent-orange: #f97316;
   --accent-pink: #EC4899;
   --accent-emerald: #10B981;
   --accent-rose: #EF4444;
@@ -25,6 +26,8 @@
 
   --font-main: 'Inter', system-ui, sans-serif;
   --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: all 0.25s ease;
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 * {
