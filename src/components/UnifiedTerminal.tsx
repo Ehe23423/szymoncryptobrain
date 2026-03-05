@@ -1,3 +1,4 @@
+import React, { useState, useMemo } from 'react';
 import { calculateDealMetrics } from '../model/DealModel';
 import type { DealParams, DealResult } from '../model/DealModel';
 import { CryptoTicker } from './CryptoTicker';
